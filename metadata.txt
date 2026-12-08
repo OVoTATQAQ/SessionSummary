@@ -1,0 +1,7 @@
+Usecase: ingame, obs-overlays
+Name: Session Summary
+Version: 2.0.0
+Author: Hermes
+CompatibleWith: tosu
+Resolution: 320x92
+Notes: 本次统计：把每把结算（resultScreen）的 分数/准确率/pp/等级 记下来，实时汇总成 总PP / 次数 / 平均ACC / 最佳一把（默认只显示这三行，其余在 tosu 面板里可开：最近游玩列表、游玩时长、时段、累计分数、MISS、等级分布、状态胶囊）。数据来自 tosu v2 websocket + Settings API，纯前端、无外部依赖，本次记录存在 localStorage（刷新页面不丢），支持手动清空与「距上一把超过 N 小时自动分节」。

@@ -1,0 +1,11 @@
+# Runtime session data and logs
+sessions/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

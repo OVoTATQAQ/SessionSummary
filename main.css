@@ -1,0 +1,259 @@
+/* ===========================================================================
+   Session Summary — 视觉语言沿用参考插件 “AccuracyPP by unknown”：
+   Roboto Mono / Montserrat 字体、纯白文字 + 白色泛光、右对齐堆叠、
+   小号大写副信息（15px / 600 / 字距 2px）、状态用白底黑字小胶囊。
+   隐藏时 opacity 0 + 下沉 15px，缓动曲线与参考插件一致。
+   =========================================================================== */
+
+/* montserrat-regular - latin */
+@font-face {
+  font-display: swap;
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./fonts/montserrat-v26-latin-regular.woff2') format('woff2');
+}
+
+/* montserrat-600 - latin */
+@font-face {
+  font-display: swap;
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 600;
+  src: url('./fonts/montserrat-v26-latin-600.woff2') format('woff2');
+}
+
+/* montserrat-700 - latin */
+@font-face {
+  font-display: swap;
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./fonts/montserrat-v26-latin-700.woff2') format('woff2');
+}
+
+/* montserrat-800 - latin */
+@font-face {
+  font-display: swap;
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 800;
+  src: url('./fonts/montserrat-v26-latin-800.woff2') format('woff2');
+}
+
+/* roboto-mono-500 - latin */
+@font-face {
+  font-display: swap;
+  font-family: 'Roboto Mono';
+  font-style: normal;
+  font-weight: 500;
+  src: url('./fonts/roboto-mono-v23-latin-500.woff2') format('woff2');
+}
+
+/* roboto-mono-600 - latin */
+@font-face {
+  font-display: swap;
+  font-family: 'Roboto Mono';
+  font-style: normal;
+  font-weight: 600;
+  src: url('./fonts/roboto-mono-v23-latin-600.woff2') format('woff2');
+}
+
+/* roboto-mono-700 - latin */
+@font-face {
+  font-display: swap;
+  font-family: 'Roboto Mono';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./fonts/roboto-mono-v23-latin-700.woff2') format('woff2');
+}
+
+/* ---- 由 tosu Settings API 写入的变量（见 js/settings.js） ---- */
+:root {
+  --ss-text: #ffffff;
+  --ss-accent: #ffffff;
+  --ss-font: "Roboto Mono", "Montserrat", sans-serif;
+  --ss-font-size: 34px;
+  --ss-bg-opacity: 0;
+  --ss-glow: 0 0 10px rgba(255, 255, 255, .28), 0 2px 8px rgba(0, 0, 0, .65);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font-family: var(--ss-font);
+  color: var(--ss-text);
+}
+
+/* ------------------------------------------- 容器：右对齐堆叠（同 .performance） */
+.ss {
+  --show: cubic-bezier(0.19, 1, 0.22, 1) 300ms;
+  --hide: cubic-bezier(0.55, 0.085, 0.68, 0.53) 200ms;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, var(--ss-bg-opacity));
+  text-align: right;
+
+  transition: opacity var(--show), transform var(--show);
+}
+
+/* 与 AccuracyPP 相同的“淡出 + 下沉 15px”隐藏动画 */
+.ss--hidden {
+  opacity: 0;
+  transform: translate(0, 15px);
+  transition: opacity var(--hide), transform var(--hide);
+}
+
+/* 标题 = .subtext 规格：15px / 600 / 字距 2px / opacity .8 */
+.ss__label {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  opacity: .8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 主数值 = .rank / .text 规格（34px 级、700、字距 2px、白色泛光） */
+.ss__value {
+  flex: 0 0 auto;
+  max-width: 100%;
+  font-size: var(--ss-font-size);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  color: var(--ss-accent);
+  text-shadow: var(--ss-glow);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 副信息行：一行一个开关，长谱面名走省略号 */
+.ss__sub {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  opacity: .8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.ss__sub--dim {
+  opacity: .6;
+}
+
+/* 最近游玩列表：谱面名可省略，右侧三列对齐 */
+.ss__recent {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.ss__recent-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  opacity: .85;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.ss__recent-map {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: .9;
+}
+
+.ss__recent-grade {
+  flex: 0 0 26px;
+  text-align: right;
+  font-weight: 800;
+  color: var(--ss-accent);
+}
+
+.ss__recent-acc {
+  flex: 0 0 60px;      /* 得放下 "100.00%"（7 字符 × ~8.2px） */
+  text-align: right;
+}
+
+.ss__recent-pp {
+  flex: 0 0 50px;
+  text-align: right;
+  color: var(--ss-accent);
+}
+
+/* 状态标记 = .difficulty 小胶囊（白底黑字、10px、800、字距 3px） */
+.ss__badge {
+  align-self: flex-end;
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-shadow: none;
+  opacity: .95;
+}
+
+.ss__badge[data-kind="error"] {
+  background: hsl(0, 100%, 70%);
+  color: #ffffff;
+}
+
+.ss__badge[data-kind="idle"] {
+  background: hsl(48, 100%, 70%);
+  color: #000000;
+}
+
+/* 由设置隐藏的元素 */
+.ss [hidden] {
+  display: none !important;
+}
