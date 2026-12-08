@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session Summary (Community) · Preview</title>
+  <link href="../community/Session%20Summary%20by%20zmzzzz/main.css" rel="stylesheet" />
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(120% 140% at 80% 15%, #232a3d 0%, #131722 55%, #0c0f17 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage {
+      width: var(--stage-width, 320px);
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: rgba(9, 12, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    body[data-chrome="bare"] {
+      display: block;
+      background: #131722;
+    }
+
+    body[data-chrome="bare"] .stage {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage" id="stage">
+    <div id="session" class="ss">
+      <span class="ss__label" id="ss-label" hidden></span>
+      <span class="ss__value" id="ss-main">--</span>
+
+      <div class="ss__sub" id="ss-stats">0 PLAYS</div>
+      <div class="ss__sub ss__sub--dim" id="ss-best" hidden>--</div>
+      <div class="ss__sub ss__sub--dim" id="ss-playtime" hidden>--</div>
+      <div class="ss__sub ss__sub--dim" id="ss-span" hidden>--</div>
+      <div class="ss__sub ss__sub--dim" id="ss-score" hidden>--</div>
+      <div class="ss__sub ss__sub--dim" id="ss-misses" hidden>--</div>
+      <div class="ss__sub ss__sub--dim" id="ss-grades" hidden>--</div>
+
+      <ol class="ss__recent" id="ss-recent" hidden></ol>
+
+      <div class="ss__badge" id="ss-badge" hidden>WAITING</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createOverlay } from '../community/Session%20Summary%20by%20zmzzzz/js/app.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = (params.get('mode') || 'default').toLowerCase();
+    const chrome = (params.get('chrome') || 'card').toLowerCase();
+    document.body.dataset.chrome = chrome;
+
+    const width = Number(params.get('width')) || (mode === 'expanded' ? 460 : 356);
+    document.documentElement.style.setProperty('--stage-width', `${width}px`);
+
+    const memoryStorage = (() => {
+      const store = new Map();
+      return {
+        getItem: (k) => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => { store.set(k, String(v)); },
+        removeItem: (k) => { store.delete(k); },
+      };
+    })();
+
+    let v2Handler = null;
+    let cmdHandler = null;
+    const fakeSocket = {
+      onConnectionChange: null,
+      api_v2(cb) { v2Handler = cb; },
+      commands(cb) { cmdHandler = cb; },
+      requestSettings() {},
+      destroy() {},
+    };
+
+    const overlay = createOverlay({
+      socket: fakeSocket,
+      storage: memoryStorage,
+      storageKey: 'preview-community',
+    });
+
+    const baseTime = new Date(2026, 11, 8, 21, 4, 0).getTime();
+    const samplePlays = [
+      {
+        offsetMin: 0,
+        scoreId: 48200101,
+        checksum: 'map-01',
+        artist: 'ginkiha',
+        title: 'Anemoi',
+        version: 'Insane',
+        score: 894210,
+        accuracy: 98.42,
+        maxCombo: 612,
+        rank: 'S',
+        pp: 196.4,
+        misses: 0,
+        mods: 'NM',
+      },
+      {
+        offsetMin: 7,
+        scoreId: 48200102,
+        checksum: 'map-02',
+        artist: 'xi',
+        title: 'Freedom Dive',
+        version: 'Another',
+        score: 941580,
+        accuracy: 96.88,
+        maxCombo: 1024,
+        rank: 'A',
+        pp: 248.7,
+        misses: 4,
+        mods: 'HD',
+      },
+      {
+        offsetMin: 15,
+        scoreId: 48200103,
+        checksum: 'map-03',
+        artist: 'Camellia',
+        title: "Exit This Earth's Atomosphere",
+        version: 'Evolution',
+        score: 986320,
+        accuracy: 99.14,
+        maxCombo: 1388,
+        rank: 'SH',
+        pp: 312.5,
+        misses: 0,
+        mods: 'HD',
+      },
+      {
+        offsetMin: 24,
+        scoreId: 48200104,
+        checksum: 'map-04',
+        artist: 'YOASOBI',
+        title: 'Idol',
+        version: 'Extra',
+        score: 1000000,
+        accuracy: 100.0,
+        maxCombo: 742,
+        rank: 'X',
+        pp: 264.2,
+        misses: 0,
+        mods: 'DT',
+      },
+      {
+        offsetMin: 33,
+        scoreId: 48200105,
+        checksum: 'map-05',
+        artist: 'Kobaryo',
+        title: 'Bookmaker',
+        version: 'Extra',
+        score: 862450,
+        accuracy: 95.31,
+        maxCombo: 531,
+        rank: 'A',
+        pp: 174.8,
+        misses: 6,
+        mods: 'NM',
+      },
+      {
+        offsetMin: 44,
+        scoreId: 48200106,
+        checksum: 'map-06',
+        artist: 'Mili',
+        title: 'world.execute(me);',
+        version: 'Extra',
+        score: 968900,
+        accuracy: 98.91,
+        maxCombo: 890,
+        rank: 'S',
+        pp: 229.6,
+        misses: 0,
+        mods: 'HD',
+      },
+    ];
+
+    overlay.start();
+    fakeSocket.onConnectionChange?.(true);
+
+    const settingsPayload = mode === 'expanded'
+      ? {
+          labelText: 'SESSION SUMMARY',
+          mainMetric: 'TotalPP',
+          showStatsRow: true,
+          showBest: true,
+          showPlayTime: true,
+          showSpan: true,
+          showScore: true,
+          showMisses: true,
+          showGrades: true,
+          showAttempts: true,
+          showRecent: true,
+          recentCount: 5,
+          showStatusBadge: false,
+          visibility: 'Always',
+        }
+      : {
+          labelText: '',
+          mainMetric: 'TotalPP',
+          showStatsRow: true,
+          showBest: true,
+          showPlayTime: false,
+          showSpan: false,
+          showScore: false,
+          showMisses: false,
+          showGrades: false,
+          showAttempts: false,
+          showRecent: false,
+          showStatusBadge: false,
+          visibility: 'Always',
+        };
+
+    cmdHandler?.({ command: 'getSettings', message: settingsPayload });
+
+    // Seed realistic play time and attempts via store.push using deterministic timestamps.
+    let simNow = baseTime;
+    overlay.store.now = () => simNow;
+    let gameClock = 60_000;
+
+    // 3 quick retries (attempts without finishing) so TRIES > PLAYS in expanded mode
+    for (let retry = 0; retry < 3; retry += 1) {
+      overlay.store.push({
+        state: { name: 'play' },
+        game: { paused: false },
+        session: { playTime: gameClock },
+        beatmap: { checksum: `retry-${retry}` },
+      }, simNow);
+      simNow += 800;
+      gameClock += 800;
+      overlay.store.push({
+        state: { name: 'menu' },
+        game: { paused: false },
+        session: { playTime: gameClock },
+        beatmap: { checksum: `retry-${retry}` },
+      }, simNow);
+      simNow += 2000;
+      gameClock += 2000;
+    }
+
+    for (const item of samplePlays) {
+      const playAt = baseTime + item.offsetMin * 60_000;
+      simNow = playAt - 4 * 60_000;
+      gameClock += 10_000;
+      const beatmap = {
+        checksum: item.checksum,
+        artist: item.artist,
+        title: item.title,
+        version: item.version,
+        mode: { name: 'osu' },
+      };
+
+      // Simulate ~4 minutes of active play time per finished map (240 x 1000ms confirmed ticks)
+      for (let sec = 0; sec <= 243; sec += 1) {
+        overlay.store.push({
+          state: { name: 'play' },
+          game: { paused: false },
+          session: { playTime: gameClock + sec * 1000 },
+          beatmap,
+        }, simNow + sec * 1000);
+      }
+
+      simNow = playAt;
+      gameClock += 244_000;
+      overlay.store.push({
+        state: { name: 'resultScreen' },
+        game: { paused: false },
+        session: { playTime: gameClock },
+        beatmap,
+        resultsScreen: {
+          scoreId: item.scoreId,
+          playerName: 'zmzzzz',
+          score: item.score,
+          accuracy: item.accuracy,
+          maxCombo: item.maxCombo,
+          rank: item.rank,
+          createdAt: new Date(playAt).toISOString(),
+          pp: { current: item.pp },
+          hits: { '0': item.misses },
+          mods: { name: item.mods, array: item.mods === 'NM' ? [] : [item.mods] },
+          mode: { name: 'osu' },
+        },
+      }, playAt);
+    }
+
+    // Push one live frame through v2Handler so overlay marks live.hasData = true
+    const last = samplePlays[samplePlays.length - 1];
+    v2Handler?.({
+      state: { name: 'resultScreen' },
+      game: { paused: false },
+      session: { playTime: gameClock + 500 },
+      beatmap: {
+        checksum: last.checksum,
+        artist: last.artist,
+        title: last.title,
+        version: last.version,
+        mode: { name: 'osu' },
+      },
+      resultsScreen: {
+        scoreId: last.scoreId,
+        playerName: 'zmzzzz',
+        score: last.score,
+        accuracy: last.accuracy,
+        maxCombo: last.maxCombo,
+        rank: last.rank,
+        createdAt: new Date(baseTime + last.offsetMin * 60_000).toISOString(),
+        pp: { current: last.pp },
+        hits: { '0': last.misses },
+        mods: { name: last.mods, array: last.mods === 'NM' ? [] : [last.mods] },
+        mode: { name: 'osu' },
+      },
+    });
+
+    await document.fonts.ready;
+    overlay.applySettings(settingsPayload);
+    overlay.render();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    window.__previewReady = true;
+  </script>
+</body>
+
+</html>
