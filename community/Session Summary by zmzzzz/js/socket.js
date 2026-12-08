@@ -13,7 +13,7 @@ export default class WebSocketManager {
     }
 
     _buildUrl(path) {
-        const query = `?l=${encodeURIComponent(this.counterPath ?? '')}`;
+        const query = `?l=${encodeURI(this.counterPath ?? '')}`;
         return `ws://${this.host}${path}${query}`;
     }
 
