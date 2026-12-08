@@ -158,6 +158,10 @@ python -B dev/test-browser.py
 # 可视化预览：任意静态服务器起在本目录
 python -m http.server 8099
 #   http://127.0.0.1:8099/dev/preview.html?plays=6&opts=recent,span,score,misses,grades,badge&recent=5
+
+# 同步到 tosu 插件目录（只覆盖代码/资源，绝不触碰 sessions/；支持 -WhatIf / -IncludeDev / -Prune / -RestartRecorder）
+.\dev\sync-to-tosu.ps1 -WhatIf
+.\dev\sync-to-tosu.ps1
 ```
 
 `dev/preview.html` 的参数（假 socket，脚本推送数据，跑完停在 `end` 指定的状态）：
@@ -201,6 +205,7 @@ js/format.js         数字/时间/谱面标签格式化
 dev/preview.html/js  离线预览（假 socket，带脚本化场景）
 dev/check-settings.mjs  settings.json ↔ settings.js 一致性检查
 dev/test-session.mjs    逻辑单测（时长累加 / 结算去重 / 自动分节 / 格式化）
+dev/sync-to-tosu.ps1    从本仓库同步代码/资源到 tosu 插件目录（不触碰 sessions/）
 tools/session-recorder.py  常驻记录服务：把这一节落成 sessions/<osu!启动时间>.json
 sessions/                  记录文件夹（一节一份 JSON + index.json）
 ```
