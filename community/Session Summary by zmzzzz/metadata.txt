@@ -1,0 +1,8 @@
+Usecase: ingame, obs-overlay
+Name: Session Summary
+Version: 1.0.0
+Author: zmzzzz
+CompatibleWith: tosu
+Resolution: 320x92
+authorLinks: https://github.com/OVoTATQAQ
+Notes: Tracks completed plays from the results screen and summarizes session total PP, play count, average accuracy, and best play, with optional rows for play time, session span, total score, misses, grade distribution, and recent plays. Pure browser overlay using tosu v2 WebSocket filters and localStorage.

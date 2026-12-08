@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session Summary</title>
+  <link href="./main.css" rel="stylesheet" />
+</head>
+
+<body>
+  <div id="session" class="ss">
+    <span class="ss__label" id="ss-label" hidden></span>
+    <span class="ss__value" id="ss-main">--</span>
+
+    <div class="ss__sub" id="ss-stats">0 PLAYS</div>
+    <div class="ss__sub ss__sub--dim" id="ss-best" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-playtime" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-span" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-score" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-misses" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-grades" hidden>--</div>
+
+    <ol class="ss__recent" id="ss-recent" hidden></ol>
+
+    <div class="ss__badge" id="ss-badge" hidden>WAITING</div>
+  </div>
+
+  <script src="./main.js" type="module"></script>
+</body>
+
+</html>

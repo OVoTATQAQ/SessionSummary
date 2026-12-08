@@ -1,0 +1,218 @@
+[
+	{
+		"uniqueID": "hdrDisplay",
+		"type": "header",
+		"title": "Display",
+		"description": "",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "labelText",
+		"type": "text",
+		"title": "Header Label",
+		"description": "Optional small label shown above the primary metric (leave blank to hide).",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "mainMetric",
+		"type": "options",
+		"title": "Primary Metric",
+		"description": "Metric shown in the large display: TotalPP (sum of session plays), BestPP, Plays, AvgAcc, or PlayTime.",
+		"options": ["TotalPP", "BestPP", "Plays", "AvgAcc", "PlayTime"],
+		"value": "TotalPP"
+	},
+	{
+		"uniqueID": "showStatsRow",
+		"type": "checkbox",
+		"title": "Stats Row",
+		"description": "Shows play count, average accuracy, and total PP (omitting whichever is already the primary metric).",
+		"options": [],
+		"value": true
+	},
+	{
+		"uniqueID": "showBest",
+		"type": "checkbox",
+		"title": "Best Play",
+		"description": "Shows the highest-PP play in this session (falls back to highest score if no PP was awarded).",
+		"options": [],
+		"value": true
+	},
+	{
+		"uniqueID": "showPlayTime",
+		"type": "checkbox",
+		"title": "Active Play Time",
+		"description": "Accumulates confirmed unpaused gameplay duration to the second (excludes menus and pauses).",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showSpan",
+		"type": "checkbox",
+		"title": "Session Time Span",
+		"description": "Shows the local clock range from the first play to the latest play in this session.",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showScore",
+		"type": "checkbox",
+		"title": "Total Score",
+		"description": "Shows combined score across all recorded plays in this session.",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showMisses",
+		"type": "checkbox",
+		"title": "Total Misses",
+		"description": "Shows total miss count across all recorded plays in this session.",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showGrades",
+		"type": "checkbox",
+		"title": "Grade Breakdown",
+		"description": "Shows counts per rank grade, such as SSx1 - Sx4 - Ax2.",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showAttempts",
+		"type": "checkbox",
+		"title": "Show Attempts",
+		"description": "Appends total gameplay entries (TRIES, including retries and quits) to the stats row when higher than completed plays.",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showRecent",
+		"type": "checkbox",
+		"title": "Recent Plays List",
+		"description": "Lists recent completed plays in reverse chronological order (map, grade, accuracy, PP).",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "recentCount",
+		"type": "number",
+		"title": "Recent Plays Limit",
+		"description": "Number of rows shown in the recent plays list (1 to 10).",
+		"options": [],
+		"value": 5
+	},
+	{
+		"uniqueID": "showStatusBadge",
+		"type": "checkbox",
+		"title": "Status Badge",
+		"description": "Shows a status badge when disconnected from tosu or waiting for osu! data.",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "hdrSession",
+		"type": "header",
+		"title": "Session",
+		"description": "",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "resetOnOsuRestart",
+		"type": "checkbox",
+		"title": "Reset on osu! Restart",
+		"description": "Automatically starts a new session when osu!stable restarts (detected via session clock reset). On osu!lazer, use Auto-Split Hours or Reset Session.",
+		"options": [],
+		"value": true
+	},
+	{
+		"uniqueID": "autoResetHours",
+		"type": "number",
+		"title": "Auto-Split Hours",
+		"description": "Starts a new session automatically if more than this many hours pass since the last play (0 disables).",
+		"options": [],
+		"value": 4
+	},
+	{
+		"uniqueID": "resetSession",
+		"type": "checkbox",
+		"title": "Reset Session",
+		"description": "Check to clear the current session immediately. Uncheck afterwards so it can be triggered again later.",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "hdrAppearance",
+		"type": "header",
+		"title": "Appearance",
+		"description": "",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "fontSize",
+		"type": "number",
+		"title": "Primary Font Size (px)",
+		"description": "Font size of the primary metric (8 to 120).",
+		"options": [],
+		"value": 34
+	},
+	{
+		"uniqueID": "textColor",
+		"type": "color",
+		"title": "Text Color",
+		"description": "Color for the header label and secondary rows.",
+		"options": [],
+		"value": "#ffffff"
+	},
+	{
+		"uniqueID": "accentColor",
+		"type": "color",
+		"title": "Accent Color",
+		"description": "Color for the primary metric, PP values, and grade labels.",
+		"options": [],
+		"value": "#ffffff"
+	},
+	{
+		"uniqueID": "fontFamily",
+		"type": "text",
+		"title": "Font Family",
+		"description": "CSS font-family stack. Defaults to bundled Roboto Mono; you may specify any locally installed font.",
+		"options": [],
+		"value": "Roboto Mono, sans-serif"
+	},
+	{
+		"uniqueID": "glow",
+		"type": "options",
+		"title": "Text Glow",
+		"description": "Glow intensity on the primary metric: Off, Soft, or Strong.",
+		"options": ["Off", "Soft", "Strong"],
+		"value": "Soft"
+	},
+	{
+		"uniqueID": "backgroundOpacity",
+		"type": "number",
+		"title": "Background Opacity",
+		"description": "Backdrop opacity behind the overlay (0 = transparent, 1 = solid black).",
+		"options": [],
+		"value": 0
+	},
+	{
+		"uniqueID": "hdrBehaviour",
+		"type": "header",
+		"title": "Behaviour",
+		"description": "",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "visibility",
+		"type": "options",
+		"title": "Visibility",
+		"description": "When to show the overlay: Play+Results, Always, Play only, or Results only.",
+		"options": ["Play+Results", "Always", "Play only", "Results only"],
+		"value": "Play+Results"
+	}
+]
