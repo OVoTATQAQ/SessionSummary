@@ -32,6 +32,7 @@ import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import record_identity  # noqa: E402  （Win32 进程身份，与脚本同目录）
@@ -101,7 +102,10 @@ def log(message: str) -> None:
 # ------------------------------------------------------------------- 进程身份
 def current_identity():
     try:
-        return record_identity.find_process_identity(OSU_EXE)
+        with LOCK:
+            tracked = STATE["run"]
+            prefer = tracked["runId"] if (tracked and not STATE["finalized"]) else None
+        return record_identity.find_process_identity(OSU_EXE, prefer_run_id=prefer)
     except Exception:            # noqa: BLE001 —— 探测失败一律当“没在跑”，不让服务挂
         return None
 
@@ -682,6 +686,22 @@ def _reject_constant(text: str):
     raise ValueError(f"non-finite number: {text}")
 
 
+def _is_loopback_origin(origin: str | None) -> bool:
+    """只允许本机回环 Origin（127.0.0.1 / localhost / [::1]），阻止外网页面读写本机记录。"""
+    if not origin or not isinstance(origin, str):
+        return False
+    parsed = urlsplit(origin.strip())
+    if parsed.scheme not in ("http", "https"):
+        return False
+    if parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment:
+        return False
+    try:
+        _ = parsed.port
+    except ValueError:
+        return False
+    return parsed.hostname in ("127.0.0.1", "localhost", "::1")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = f"SessionSummaryRecorder/{SERVER_VERSION}"
 
@@ -690,10 +710,20 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------------------------------------------------------------- 工具
     def _cors(self) -> None:
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Max-Age", "600")
+        origin = self.headers.get("Origin")
+        self.send_header("Vary", "Origin")
+        if _is_loopback_origin(origin):
+            self.send_header("Access-Control-Allow-Origin", origin.strip())
+            self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
+
+    def _reject_disallowed_origin(self) -> bool:
+        origin = self.headers.get("Origin")
+        if origin and not _is_loopback_origin(origin):
+            self._json(403, {"ok": False, "error": "origin not allowed"})
+            return True
+        return False
 
     def _json(self, code: int, payload: dict) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -729,11 +759,15 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------------------------------------------------------------- GET
     def do_OPTIONS(self):
+        if self._reject_disallowed_origin():
+            return
         self.send_response(204)
         self._cors()
         self.end_headers()
 
     def do_GET(self):
+        if self._reject_disallowed_origin():
+            return
         route = self.path.split("?")[0].rstrip("/")
         if route in ("", "/health"):
             return self._health()
@@ -768,6 +802,8 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------------------------------------------------------------- POST
     def do_POST(self):
+        if self._reject_disallowed_origin():
+            return
         route = self.path.split("?")[0].rstrip("/")
         if route == "/__shutdown":
             return self._shutdown()

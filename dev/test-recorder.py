@@ -40,6 +40,7 @@ def _load(name: str, path: Path):
 
 ident = _load("record_identity_under_test", TOOLS / "record_identity.py")
 rec = _load("session_recorder_under_test", TOOLS / "session-recorder.py")
+_ORIG_CURRENT_IDENTITY = rec.current_identity
 
 
 # ===========================================================================
@@ -76,6 +77,29 @@ class TestRunIdentity(unittest.TestCase):
         if expected is not None:
             self.assertLess(abs(identity.created_epoch_ms - expected), 3000,
                             "本进程创建时间与系统值偏差过大")
+
+    def test_find_process_identity_prefers_live_tracked_run_over_transient_child(self):
+        orig_list = ident.list_pids
+        orig_for_pid = ident.identity_for_pid
+        main = ident.ProcessIdentity(pid=33504, created_filetime_ms=13441197188275)
+        ghost = ident.ProcessIdentity(pid=32912, created_filetime_ms=13441199916299)
+        by_pid = {main.pid: main, ghost.pid: ghost}
+        try:
+            ident.list_pids = lambda _exe: list(by_pid.keys())
+            ident.identity_for_pid = lambda pid: by_pid.get(pid)
+            self.assertEqual(ident.find_process_identity("osu!.exe"), ghost)
+            self.assertEqual(
+                ident.find_process_identity("osu!.exe", prefer_run_id=main.run_id),
+                main,
+            )
+            del by_pid[main.pid]
+            self.assertEqual(
+                ident.find_process_identity("osu!.exe", prefer_run_id=main.run_id),
+                ghost,
+            )
+        finally:
+            ident.list_pids = orig_list
+            ident.identity_for_pid = orig_for_pid
 
 
 def _powershell_start_ms(pid: int):
@@ -574,6 +598,85 @@ class TestWatchLoop(RecorderHTTPBase):
         self.identity = None  # type: ignore[assignment]
         rec.watch_once()
         self.assertEqual(self.sessions_files(), [])
+
+    def test_transient_second_osu_process_does_not_split_active_session(self):
+        main = rec.record_identity.ProcessIdentity(pid=33504, created_filetime_ms=RUN_FILETIME)
+        ghost = rec.record_identity.ProcessIdentity(pid=32912, created_filetime_ms=RUN_FILETIME + 60_000)
+        by_pid = {main.pid: main}
+        orig_list = rec.record_identity.list_pids
+        orig_for_pid = rec.record_identity.identity_for_pid
+        try:
+            rec.record_identity.list_pids = lambda _exe: list(by_pid.keys())
+            rec.record_identity.identity_for_pid = lambda pid: by_pid.get(pid)
+            rec.current_identity = _ORIG_CURRENT_IDENTITY
+
+            status, first = self.post(self.payload(run_id=main.run_id, plays=[self.mk_play(0, run_id=main.run_id)]))
+            self.assertEqual(status, 200)
+            path = rec.SESSIONS_DIR / first["file"]
+
+            # Simulate double-clicking .osz while osu! is running: second osu!.exe spawns briefly
+            by_pid[ghost.pid] = ghost
+            rec.watch_once()
+            self.assertEqual(rec.get_current_run()["runId"], main.run_id)
+            self.assertIsNone(self.read(path)["endedAt"], "短暂第二个 osu 进程不应提前结束当前场次")
+            self.assertEqual(len(self.sessions_files()), 1)
+
+            # Once main exits, the newer process takes over and old run finalizes
+            del by_pid[main.pid]
+            rec.watch_once()
+            self.assertIsNotNone(self.read(path)["endedAt"])
+            self.assertEqual(rec.get_current_run()["runId"], ghost.run_id)
+        finally:
+            rec.record_identity.list_pids = orig_list
+            rec.record_identity.identity_for_pid = orig_for_pid
+
+
+class TestOriginAndCORS(RecorderHTTPBase):
+    def _raw(self, method: str, route: str, *, origin: str | None = None, body: bytes | None = None):
+        headers = {}
+        if origin is not None:
+            headers["Origin"] = origin
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        request = urllib.request.Request(f"{self.url}{route}", data=body, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:
+                return response.status, dict(response.headers.items())
+        except urllib.error.HTTPError as error:
+            hdrs = dict(error.headers.items())
+            error.close()
+            return error.code, hdrs
+
+    def test_loopback_origins_allowed_and_echoed(self):
+        for origin in ("http://127.0.0.1:24050", "http://localhost:8099", "http://[::1]:24050"):
+            with self.subTest(origin=origin):
+                code, hdrs = self._raw("OPTIONS", "/session", origin=origin)
+                self.assertEqual(code, 204)
+                self.assertEqual(hdrs.get("Access-Control-Allow-Origin"), origin)
+                self.assertEqual(hdrs.get("Vary"), "Origin")
+
+                code, hdrs = self._raw("GET", "/run", origin=origin)
+                self.assertEqual(code, 200)
+                self.assertEqual(hdrs.get("Access-Control-Allow-Origin"), origin)
+
+    def test_non_loopback_origins_rejected_without_cors_header(self):
+        body = json.dumps(self.payload()).encode()
+        for origin in ("https://evil.example", "https://example.org", "http://127.0.0.1.evil.com", "null"):
+            for method, route, data in (
+                ("OPTIONS", "/session", None),
+                ("GET", "/run", None),
+                ("POST", "/session", body),
+                ("POST", "/__shutdown", b""),
+            ):
+                with self.subTest(origin=origin, method=method, route=route):
+                    code, hdrs = self._raw(method, route, origin=origin, body=data)
+                    self.assertEqual(code, 403)
+                    self.assertNotIn("Access-Control-Allow-Origin", hdrs)
+
+    def test_no_origin_header_allowed_for_local_tools(self):
+        code, hdrs = self._raw("GET", "/health")
+        self.assertEqual(code, 200)
+        self.assertNotIn("Access-Control-Allow-Origin", hdrs)
 
 
 if __name__ == "__main__":

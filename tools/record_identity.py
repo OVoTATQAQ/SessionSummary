@@ -141,13 +141,22 @@ def list_pids(exe_name: str) -> list[int]:
     return pids
 
 
-def find_process_identity(exe_name: str) -> Optional[ProcessIdentity]:
+def find_process_identity(
+    exe_name: str,
+    prefer_run_id: Optional[str] = None,
+) -> Optional[ProcessIdentity]:
     """返回最合理的同名进程身份；没在跑返回 None。
 
-    多个实例时取创建时间最新的（进程刚重启时短暂并存，新的才是当前那一次）。
+    如果传入 prefer_run_id 且该 PID+创建时间仍在运行，则继续沿用它——避免打谱途中
+    双击 .osz 或误触启动器时短暂冒出的第二个 osu!.exe 把当前场次提前切掉。
+    否则在多个实例并存时取创建时间最新的（进程刚重启时短暂并存，新的才是当前那一次）。
     """
     identities = [ident for pid in list_pids(exe_name)
                   if (ident := identity_for_pid(pid)) is not None]
     if not identities:
         return None
+    if prefer_run_id:
+        for ident in identities:
+            if ident.run_id == prefer_run_id:
+                return ident
     return max(identities, key=lambda item: item.created_filetime_ms)
