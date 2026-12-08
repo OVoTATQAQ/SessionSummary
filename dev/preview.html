@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Session Summary · 离线预览</title>
+  <link href="../main.css" rel="stylesheet" />
+  <style>
+    /* 仅预览页使用：给透明背景一点底色，方便看清面板边界 */
+    html,
+    body {
+      background: #1b1f27;
+    }
+
+    .preview-caption {
+      margin: 8px 12px 0;
+      font: 11px/1.5 Consolas, monospace;
+      color: #8b94a3;
+    }
+  </style>
+</head>
+
+<body>
+  <!--
+    离线预览：不用开 osu! / tosu 也能调 UI。数据由 dev/preview.js 的假 socket 按脚本推送：
+    每把先推若干 play 帧，再推若干结算帧（重复推同一份数据，正好能验证去重）。
+    用法（任意静态服务器，或用 tosu 自己）：
+      http://127.0.0.1:24050/Session%20Summary%20by%20Hermes/dev/preview.html?plays=6&opts=recent,span
+    参数见 dev/preview.js 顶部注释。
+  -->
+  <div id="session" class="ss" data-state="loading">
+    <span class="ss__label" id="ss-label" hidden></span>
+    <span class="ss__value" id="ss-main" data-widget="main">--</span>
+
+    <div class="ss__sub" id="ss-stats" data-widget="stats">0 PLAYS</div>
+    <div class="ss__sub ss__sub--dim" id="ss-best" data-widget="best" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-playtime" data-widget="playtime" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-span" data-widget="span" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-score" data-widget="score" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-misses" data-widget="misses" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-grades" data-widget="grades" hidden>--</div>
+
+    <ol class="ss__recent" id="ss-recent" data-widget="recent" hidden></ol>
+
+    <div class="ss__badge" id="ss-badge" data-widget="badge" hidden>等待中</div>
+  </div>
+
+  <div class="preview-caption" id="preview-caption">preview</div>
+
+  <script type="module" src="./preview.js"></script>
+</body>
+
+</html>

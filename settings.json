@@ -1,0 +1,226 @@
+[
+	{
+		"uniqueID": "hdrDisplay",
+		"type": "header",
+		"title": "显示内容 | Display",
+		"description": "",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "labelText",
+		"type": "text",
+		"title": "顶部标题",
+		"description": "主数值上方的小字，留空则只显示数字（默认留空）。",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "mainMetric",
+		"type": "options",
+		"title": "主数值口径",
+		"description": "大号数字显示什么：TotalPP = 本节累计 pp；BestPP = 单把最高 pp；Plays = 游玩次数；AvgAcc = 平均准确率；PlayTime = 累计打图时长。",
+		"options": ["TotalPP", "BestPP", "Plays", "AvgAcc", "PlayTime"],
+		"value": "TotalPP"
+	},
+	{
+		"uniqueID": "showStatsRow",
+		"type": "checkbox",
+		"title": "统计行（次数 · 平均ACC）",
+		"description": "主数值下面的第一行，显示 次数 / 平均 ACC / 总 PP 中还没出现在主数值里的项。",
+		"options": [],
+		"value": true
+	},
+	{
+		"uniqueID": "showBest",
+		"type": "checkbox",
+		"title": "最佳一把",
+		"description": "本节最好的一把：BEST +18.4PP · 谱面（一次 pp 都没有时改为按分数）。",
+		"options": [],
+		"value": true
+	},
+	{
+		"uniqueID": "showPlayTime",
+		"type": "checkbox",
+		"title": "累计打图时长",
+		"description": "精确到秒（如 2m 06s / 1h 12m 34s）。只在打图状态累加，切菜单 / 游戏内暂停都不算（默认关闭）。",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showSpan",
+		"type": "checkbox",
+		"title": "本次时段",
+		"description": "第一把到最近一把的钟点与跨度，如 SESSION 21:10 → 22:03 · 53m（默认关闭）。",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showScore",
+		"type": "checkbox",
+		"title": "累计分数",
+		"description": "本节所有曲目的总分数（默认关闭）。",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showMisses",
+		"type": "checkbox",
+		"title": "累计 MISS",
+		"description": "本节所有曲目的 miss 总数（默认关闭）。",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showGrades",
+		"type": "checkbox",
+		"title": "等级分布",
+		"description": "如 SS×1 · S×4 · A×2（默认关闭）。",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showAttempts",
+		"type": "checkbox",
+		"title": "进入打图次数",
+		"description": "统计行里追加 TRIES（含中途退出的），比结算次数多时才有意义（默认关闭）。",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "showRecent",
+		"type": "checkbox",
+		"title": "最近游玩列表",
+		"description": "按时间倒序列出最近几把：谱面 / 等级 / ACC / pp（默认关闭）。",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "recentCount",
+		"type": "number",
+		"title": "列表行数",
+		"description": "最近游玩列表显示多少把（1~10，默认 5）。",
+		"options": [],
+		"value": 5
+	},
+	{
+		"uniqueID": "showStatusBadge",
+		"type": "checkbox",
+		"title": "状态提示",
+		"description": "未连接 tosu / 等待 osu! 数据 时的提示胶囊（默认关闭）。",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "hdrSession",
+		"type": "header",
+		"title": "统计口径 | Session",
+		"description": "",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "resetOnOsuRestart",
+		"type": "checkbox",
+		"title": "osu! 重开时重新统计",
+		"description": "每次重新打开 osu! 自动把本次统计清零（默认开）。判定：tosu 的数据断掉 45 秒以上又恢复（tosu 只在 osu! 跑着时推数据），或 osu! 自己的会话时钟回落到开头。osu! 关着时只是看不到新数据，原来的记录不会丢。",
+		"options": [],
+		"value": true
+	},
+	{
+		"uniqueID": "autoResetHours",
+		"type": "number",
+		"title": "自动分节（小时）",
+		"description": "距上一把超过这么多小时后，下一把自动开新的一节统计（0 = 关闭）。开了上面的「osu! 重开时重新统计」后一般用不到。",
+		"options": [],
+		"value": 0
+	},
+	{
+		"uniqueID": "recorderUrl",
+		"type": "text",
+		"title": "记录服务地址",
+		"description": "本机记录服务（tools/session-recorder.py）的地址：每次 osu! 启动开一节新记录，落成这个 counter 目录下 `sessions/<osu!启动时间>.json`。留空 = 不落盘，只用 localStorage。",
+		"options": [],
+		"value": "http://127.0.0.1:8788"
+	},
+	{
+		"uniqueID": "resetSession",
+		"type": "checkbox",
+		"title": "清空本次统计",
+		"description": "勾选即清空（立刻生效）。清空后请取消勾选，否则下次想用时勾不上这个「变化」。",
+		"options": [],
+		"value": false
+	},
+	{
+		"uniqueID": "hdrAppearance",
+		"type": "header",
+		"title": "外观 | Appearance",
+		"description": "",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "fontSize",
+		"type": "number",
+		"title": "主数值字号 (px)",
+		"description": "大号数字的大小（默认 34）。",
+		"options": [],
+		"value": 34
+	},
+	{
+		"uniqueID": "textColor",
+		"type": "color",
+		"title": "文字颜色",
+		"description": "标题与副信息颜色。",
+		"options": [],
+		"value": "#ffffff"
+	},
+	{
+		"uniqueID": "accentColor",
+		"type": "color",
+		"title": "强调色",
+		"description": "主数值、pp 与列表等级的颜色（默认白色，同 AccuracyPP）。",
+		"options": [],
+		"value": "#ffffff"
+	},
+	{
+		"uniqueID": "fontFamily",
+		"type": "text",
+		"title": "字体",
+		"description": "CSS font-family，默认 Roboto Mono / Montserrat。",
+		"options": [],
+		"value": "Roboto Mono, Montserrat, sans-serif"
+	},
+	{
+		"uniqueID": "glow",
+		"type": "options",
+		"title": "发光强度",
+		"description": "数字的光晕/描边：Off 最简洁，Soft 默认，Strong 同 AccuracyPP。",
+		"options": ["Off", "Soft", "Strong"],
+		"value": "Soft"
+	},
+	{
+		"uniqueID": "backgroundOpacity",
+		"type": "number",
+		"title": "背景不透明度",
+		"description": "0 = 完全透明，1 = 纯色背景。",
+		"options": [],
+		"value": 0
+	},
+	{
+		"uniqueID": "hdrBehaviour",
+		"type": "header",
+		"title": "行为 | Behaviour",
+		"description": "",
+		"options": [],
+		"value": ""
+	},
+	{
+		"uniqueID": "visibility",
+		"type": "options",
+		"title": "显示时机",
+		"description": "Play+Results = 打图与结算时显示（默认，像其它 counter 一样在菜单里隐藏）；Always = 一直显示（适合 OBS 常驻）；Play only / Results only = 只在其中一种状态显示。",
+		"options": ["Play+Results", "Always", "Play only", "Results only"],
+		"value": "Play+Results"
+	}
+]

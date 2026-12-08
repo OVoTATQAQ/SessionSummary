@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session Summary</title>
+  <link href="./main.css" rel="stylesheet" />
+</head>
+
+<body>
+  <!--
+    tosu 会把这段页面作为 counter 提供（http://127.0.0.1:24050/Session%20Summary%20by%20Hermes/），
+    并在 </body> 前注入 window.COUNTER_PATH（Settings API 需要，必须经由 tosu 的 URL 打开）。
+    外观沿用 AccuracyPP by unknown：右对齐堆叠 + 纯白泛光字 + 小号大写副信息。
+    新增显示项：在下面加元素 → js/app.js 的 elements 里登记 → render() 里加一行 renderRow()。
+  -->
+  <div id="session" class="ss" data-state="loading">
+    <span class="ss__label" id="ss-label" hidden></span>
+    <span class="ss__value" id="ss-main" data-widget="main">--</span>
+
+    <div class="ss__sub" id="ss-stats" data-widget="stats">0 PLAYS</div>
+    <div class="ss__sub ss__sub--dim" id="ss-best" data-widget="best" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-playtime" data-widget="playtime" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-span" data-widget="span" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-score" data-widget="score" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-misses" data-widget="misses" hidden>--</div>
+    <div class="ss__sub ss__sub--dim" id="ss-grades" data-widget="grades" hidden>--</div>
+
+    <ol class="ss__recent" id="ss-recent" data-widget="recent" hidden></ol>
+
+    <div class="ss__badge" id="ss-badge" data-widget="badge" hidden>等待中</div>
+  </div>
+
+  <script src="./main.js" type="module"></script>
+</body>
+
+</html>
